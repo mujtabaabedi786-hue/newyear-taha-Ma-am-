@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Happy New Year – Taha Ma’am</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+  margin:0;
+  overflow:hidden;
+  background:radial-gradient(circle at top,#11164a,#000);
+  font-family:system-ui,-apple-system,sans-serif;
+}
+
+#ui{
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  pointer-events:none;
+}
+
+.card{
+  width:290px;
+  padding:20px;
+  text-align:center;
+  background:linear-gradient(145deg,#ffd700,#ffb300);
+  border-radius:16px;
+  box-shadow:0 25px 50px rgba(0,0,0,.7);
+  animation:float 3s ease-in-out infinite;
+  pointer-events:auto;
+}
+
+.hidden{display:none;}
+
+input,button{
+  width:90%;
+  padding:9px;
+  margin-top:10px;
+  border-radius:8px;
+  border:none;
+  font-size:14px;
+}
+
+button{
+  background:#111;
+  color:#fff;
+}
+
+@keyframes float{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-6px)}
+}
+
+.signature{
+  font-size:12px;
+  opacity:.7;
+  margin-top:8px;
+}
+</style>
+</head>
+
+<body>
+
+<div id="ui">
+  <div class="card" id="riddle">
+    <h3>📮 Special Delivery</h3>
+    <p>
+      I have keys but no locks,<br>
+      space but no room.<br>
+      What am I?
+    </p>
+    <input id="ans" placeholder="Your answer">
+    <button onclick="unlock()">Open Letter ✉️</button>
+  </div>
+
+  <div class="card hidden" id="msg">
+    <h2 id="name">🎆 Taha Ma’am 🎆</h2>
+    <p>
+      Wishing you a year full of<br>
+      happiness, success,<br>
+      laughter & peace ✨
+    </p>
+    <button onclick="funny()">One last surprise 😄</button>
+    <div class="signature">— New Year Wishes</div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+
+<script>
+/* THREE.JS SETUP */
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,0.1,100);
+camera.position.z=6;
+
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(devicePixelRatio);
+document.body.appendChild(renderer.domElement);
+
+/* LIGHT */
+scene.add(new THREE.AmbientLight(0xffffff,.9));
+const glow=new THREE.PointLight(0xffd700,1.2);
+glow.position.set(3,4,5);
+scene.add(glow);
+
+/* MAILBOX */
+const mailbox=new THREE.Mesh(
+  new THREE.BoxGeometry(2,1.2,1),
+  new THREE.MeshStandardMaterial({color:0x222222})
+);
+scene.add(mailbox);
+
+/* LETTER */
+const letter=new THREE.Mesh(
+  new THREE.PlaneGeometry(1.6,1),
+  new THREE.MeshStandardMaterial({color:0xffffff})
+);
+letter.position.z=0.6;
+letter.visible=false;
+scene.add(letter);
+
+/* SOUND */
+const openSound=new Audio("https://cdn.pixabay.com/audio/2022/03/15/audio_2a7d1d3f42.mp3");
+
+/* RIDDLE */
+function unlock(){
+  if(ans.value.toLowerCase().includes("keyboard")){
+    riddle.classList.add("hidden");
+    msg.classList.remove("hidden");
+    letter.visible=true;
+    openSound.play();
+    shake();
+  }else{
+    alert("😜 Almost! Try again.");
+  }
+}
+
+/* FUNNY */
+function funny(){
+  alert("😂 Rule for this year: Smile even on Mondays!");
+}
+
+/* SHAKE ANIMATION */
+function shake(){
+  let t=0;
+  const s=setInterval(()=>{
+    mailbox.rotation.z=Math.sin(t)*0.1;
+    t+=0.4;
+    if(t>6){
+      mailbox.rotation.z=0;
+      clearInterval(s);
+    }
+  },30);
+}
+
+/* FIREWORKS */
+const sparks=[];
+function firework(){
+  for(let i=0;i<40;i++){
+    const p=new THREE.Mesh(
+      new THREE.SphereGeometry(0.05),
+      new THREE.MeshBasicMaterial({
+        color:new THREE.Color(`hsl(${Math.random()*360},100%,60%)`)
+      })
+    );
+    p.position.set(0,0,0);
+    p.v=new THREE.Vector3(
+      Math.cos(i)*0.2*Math.random(),
+      Math.sin(i)*0.2*Math.random(),
+      (Math.random()-.5)*0.2
+    );
+    scene.add(p);
+    sparks.push(p);
+  }
+}
+setInterval(firework,1100);
+
+/* ANIMATION LOOP */
+function animate(){
+  requestAnimationFrame(animate);
+  sparks.forEach((p,i)=>{
+    p.position.add(p.v);
+    p.material.opacity-=0.015;
+    if(p.material.opacity<=0){
+      scene.remove(p);
+      sparks.splice(i,1);
+    }
+  });
+  renderer.render(scene,camera);
+}
+animate();
+
+addEventListener("resize",()=>{
+  camera.aspect=innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+});
+</script>
+
+</body>
+</html>
